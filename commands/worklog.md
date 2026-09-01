@@ -7,11 +7,11 @@ Write a retrospective worklog note for the current session and save it to Obsidi
 
 ## Where the note goes
 
-- Folder: `/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog`
-- Filename: `YYYY-MM-DD-<project>-<slug>.md`
+- Folder: `/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog/<project>`
   - `<project>` — the working directory name
+- Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the main thing worked on
-- Create the folder if it does not exist yet.
+- Create the project folder if it does not exist yet.
 - If that file already exists (same topic, same day), append a `## <HH:MM> update`
   section instead of overwriting.
 

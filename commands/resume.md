@@ -8,8 +8,8 @@ continues where the last one left off instead of re-asking the user.
 
 ## Where worklogs live
 
-`/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog/`, named
-`YYYY-MM-DD-<project>-<slug>.md`. Written by `/worklog`. Indexed by QMD as the
+`/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog/<project>/`, named
+`YYYY-MM-DD-<slug>.md`. Written by `/worklog`. Indexed by QMD as the
 `worklog` collection.
 
 ## Workflow
@@ -17,9 +17,9 @@ continues where the last one left off instead of re-asking the user.
 ### 1. Find the relevant notes
 
 - Identify the current project (working directory name).
-- List the Worklog folder (or `qmd query -c worklog "<project>"`), keep the notes
-  whose `<project>` matches, and take the most recent by date. If none match, fall
-  back to the most recent notes overall and say so.
+- List `Worklog/<project>/` and take the most recent note by date. If that folder
+  is missing or empty, fall back to the most recent notes across all projects
+  (or `qmd query -c worklog "<project>"`) and say so.
 - Read the latest note in full; skim the one or two before it for continuity.
 
 ### 2. Reconcile with reality
