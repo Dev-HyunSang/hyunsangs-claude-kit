@@ -12,7 +12,7 @@ First resolve the notes root. It differs per Claude account, so always run this 
 use its output as `<notes>`; never assume a path:
 
 ```bash
-printf '%s\n' "${CLAUDE_KIT_NOTES_DIR:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
+printf '%s\n' "${CLAUDE_KIT_NOTES_DIR:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/00_Claude}"
 ```
 
 Worklogs are in `<notes>/Worklog/<project>/`, named

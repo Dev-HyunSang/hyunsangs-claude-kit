@@ -4,7 +4,7 @@
 set -euo pipefail
 
 QMD_VERSION="2.5.3"  # minimum; a newer install is kept
-NOTES_DIR="${1:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
+NOTES_DIR="${1:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/00_Claude}"
 CONFIG_DIR="${QMD_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/qmd}"
 INDEX="${QMD_INDEX:-index}"  # separate config + database per Claude account
 CONFIG="$CONFIG_DIR/$INDEX.yml"
