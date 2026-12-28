@@ -18,8 +18,10 @@ if [ -z "$installed" ] || [ "$(printf '%s\n' "$QMD_VERSION" "$installed" | sort 
   npm install -g "@tobilu/qmd@$QMD_VERSION"
 fi
 
-# 2. Collection "claude"
-if ! qmd --index "$INDEX" collection show claude >/dev/null 2>&1; then
+# 2. Collection "claude"; re-created when the notes folder changed (notes are untouched)
+current="$(qmd --index "$INDEX" collection show claude 2>/dev/null | sed -n 's/^ *Path: *//p' || true)"
+if [ "$current" != "$NOTES_DIR" ]; then
+  if [ -n "$current" ]; then qmd --index "$INDEX" collection remove claude; fi
   qmd --index "$INDEX" collection add "$NOTES_DIR" --name claude --mask "**/*.md"
 fi
 

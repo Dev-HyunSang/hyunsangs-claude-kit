@@ -60,10 +60,11 @@ The script is safe to re-run. It:
 To use the kit with another config directory (for example a work account), give it its own notes folder and QMD index:
 
 ```bash
-CLAUDE_CONFIG_DIR=~/.claude-work ./install.sh --notes-dir ~/claude-work-notes --qmd-index work
+CLAUDE_CONFIG_DIR=~/.claude-work ./install.sh --qmd-index work \
+  --notes-dir "$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/Claude Work"
 ```
 
-Both values are saved under `env` in that account's `settings.json` as `CLAUDE_KIT_NOTES_DIR` and `CLAUDE_KIT_QMD_INDEX`. The script refuses to set up a separate account without them, so its notes never end up in the personal vault. Pick a folder outside iCloud if the notes must stay on this Mac (`~/Documents` and `~/Desktop` may be synced).
+Both values are saved under `env` in that account's `settings.json` as `CLAUDE_KIT_NOTES_DIR` and `CLAUDE_KIT_QMD_INDEX`. The script refuses to set up a separate account without them, so its notes never end up in the personal vault. The folder above syncs through iCloud, next to the personal vault but outside it. To change it later, re-run with a new `--notes-dir`; existing notes are not moved. Pick a folder outside iCloud if the notes must stay on this Mac (`~/Documents` and `~/Desktop` may be synced).
 
 ### After installing
 

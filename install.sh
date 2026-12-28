@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up this kit on a Mac: slash commands, Stop hook, QMD. Safe to re-run.
 # Usage: ./install.sh [--notes-dir DIR] [--qmd-index NAME]
-# Second Claude account: CLAUDE_CONFIG_DIR=~/.claude-work ./install.sh --notes-dir ~/claude-work-notes --qmd-index work
+# Second Claude account: CLAUDE_CONFIG_DIR=~/.claude-work ./install.sh --notes-dir DIR --qmd-index work
 set -euo pipefail
 
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
