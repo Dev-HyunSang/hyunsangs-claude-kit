@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Stop hook: if the session was about handling an error, nudge Claude to run
-/troubleshoot once before finishing.
+"""Stop hook: make Claude save notes on its own via `/troubleshoot auto` and
+`/worklog auto`.
 
-Heuristic only — fires at most once per session. If no real fix happened,
-Claude is told it may just stop.
+- troubleshoot: once per session, when the user typed an error-related word.
+- worklog: once enough work is done (edits / commits), then again after every
+  further WORK_NEXT points. The re-run also picks up later error fixes.
+
+Heuristic only. Claude is told to just stop if there is nothing to record.
 """
+from __future__ import annotations  # macOS system python3 is 3.9
+
 import json
 import os
 import re
@@ -16,6 +21,72 @@ INTENT = re.compile(
     r"\berror\b|\bbug\b|\bfix\b|stack ?trace|not working|failing",
     re.IGNORECASE,
 )
+INJECTED = re.compile(r"<(system-reminder|task-notification)>.*?</\1>", re.DOTALL)
+COMMIT = re.compile(r"(?:^|[;&|\n])\s*(?:rtk\s+)?git\s+(?:-C\s+\S+\s+)?commit\b")
+EDIT_TOOLS = {"Edit", "Write", "NotebookEdit"}
+
+# ponytail: files changed through Bash or subagents are only seen once committed.
+COMMIT_POINTS = 3
+WORK_FIRST = 3   # points before the first worklog (1 commit or 3 edits)
+WORK_NEXT = 15   # further points before the worklog is refreshed
+
+
+def scan(lines) -> tuple[bool, int]:
+    """Return (user mentioned an error, work points so far)."""
+    hit, work = False, 0
+    for line in lines:
+        try:
+            ev = json.loads(line)
+            content = ev["message"]["content"]
+        except Exception:
+            continue
+        blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+        blocks = [b for b in blocks or [] if isinstance(b, dict)]
+        if ev.get("type") == "assistant":
+            for b in blocks:
+                if b.get("type") != "tool_use":
+                    continue
+                if b.get("name") in EDIT_TOOLS:
+                    work += 1
+                elif b.get("name") == "Bash":
+                    cmd = str((b.get("input") or {}).get("command", ""))
+                    work += COMMIT_POINTS * len(COMMIT.findall(cmd))
+        # isMeta = injected skill bodies / hook feedback, not typed by the user
+        elif ev.get("type") == "user" and not ev.get("isMeta") and not hit:
+            text = " ".join(b.get("text") or "" for b in blocks)
+            hit = bool(INTENT.search(INJECTED.sub("", text)))
+    return hit, work
+
+
+def decide(hit: bool, work: int, state: dict) -> tuple[str | None, dict]:
+    """Return (reason to keep going or None, new state)."""
+    logged = state.get("work", 0)
+    worklog = work - logged >= (WORK_NEXT if logged else WORK_FIRST)
+    trouble = hit and not state.get("troubleshoot")
+    if not (worklog or trouble):
+        return None, state
+
+    steps = []
+    if trouble or (worklog and hit):
+        steps.append(
+            "If a concrete error was actually diagnosed and fixed (or abandoned) "
+            "and has no note yet, run the /troubleshoot skill with the argument `auto`."
+        )
+    if worklog:
+        steps.append(
+            "Run the /worklog skill with the argument `auto`. If this session "
+            "already has a worklog note, update that note."
+        )
+    reason = (
+        "Automatic note-taking, set up by the user. "
+        + " ".join(steps)
+        + " Save without asking for confirmation. If there is nothing worth "
+        "recording, or the work is still waiting on the user, just stop."
+    )
+    return reason, {
+        "work": work if worklog else logged,
+        "troubleshoot": bool(state.get("troubleshoot") or trouble),
+    }
 
 
 def main() -> int:
@@ -27,50 +98,61 @@ def main() -> int:
     if payload.get("stop_hook_active"):
         return 0  # already nudged this turn — don't loop
 
-    session_id = payload.get("session_id") or "unknown"
-    marker = f"/tmp/troubleshoot-hook-{session_id}"
-    if os.path.exists(marker):
-        return 0
-
     transcript = payload.get("transcript_path")
     if not transcript or not os.path.exists(transcript):
         return 0
 
-    hit = False
-    with open(transcript, encoding="utf-8", errors="ignore") as fh:
-        for line in fh:
-            try:
-                ev = json.loads(line)
-            except Exception:
-                continue
-            if ev.get("type") != "user":
-                continue
-            content = ev.get("message", {}).get("content", "")
-            if isinstance(content, list):
-                content = " ".join(
-                    c.get("text", "") for c in content if isinstance(c, dict)
-                )
-            if isinstance(content, str) and INTENT.search(content):
-                hit = True
-                break
+    marker = f"/tmp/troubleshoot-hook-{payload.get('session_id') or 'unknown'}"
+    try:
+        with open(marker, encoding="utf-8") as fh:
+            state = json.load(fh)
+    except Exception:
+        state = {}
 
-    if not hit:
+    with open(transcript, encoding="utf-8", errors="ignore") as fh:
+        reason, state = decide(*scan(fh), state)
+    if not reason:
         return 0
 
     try:
-        open(marker, "w").close()
+        with open(marker, "w", encoding="utf-8") as fh:
+            json.dump(state, fh)
     except Exception:
-        pass
+        return 0  # can't remember the nudge, so don't risk nudging every turn
 
-    reason = (
-        "This session looks like it involved handling an error or bug. "
-        "If you actually diagnosed and fixed (or abandoned) a concrete error this "
-        "session, run the /troubleshoot flow now to save a troubleshooting note. "
-        "If there was no real error fix, just stop — no note needed."
-    )
     print(json.dumps({"decision": "block", "reason": reason}))
     return 0
 
 
+def demo() -> None:
+    def user(text, **kw):
+        return json.dumps({"type": "user", "message": {"content": text}, **kw})
+
+    def tool(name, **inp):
+        block = {"type": "tool_use", "name": name, "input": inp}
+        return json.dumps({"type": "assistant", "message": {"content": [block]}})
+
+    assert scan([user("에러 고쳐줘")]) == (True, 0)
+    assert scan([user("error", isMeta=True)]) == (False, 0)
+    assert scan([user("hi <system-reminder>bug</system-reminder>")]) == (False, 0)
+    assert scan(["not json", tool("Edit"), tool("Read")]) == (False, 1)
+    assert scan([tool("Bash", command="git add . && git commit -m x")]) == (False, 3)
+    assert scan([tool("Bash", command="grep 'git commit' x")]) == (False, 0)
+
+    assert decide(False, 2, {})[0] is None
+    reason, st = decide(False, 3, {})
+    assert "/worklog" in reason and "/troubleshoot" not in reason
+    assert decide(False, 17, st)[0] is None
+    assert "/worklog" in decide(False, 18, st)[0]
+    reason, st = decide(True, 0, {})
+    assert "/troubleshoot" in reason and "/worklog" not in reason
+    assert decide(True, 0, st)[0] is None
+    assert "/troubleshoot" in decide(True, 3, st)[0]  # later fixes ride along
+    print("ok")
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] == ["--demo"]:
+        demo()
+    else:
+        sys.exit(main())

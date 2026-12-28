@@ -8,9 +8,9 @@ continues where the last one left off instead of re-asking the user.
 
 ## Where worklogs live
 
-`/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog/<project>/`, named
+`/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>/`, named
 `YYYY-MM-DD-<slug>.md`. Written by `/worklog`. Indexed by QMD as the
-`worklog` collection.
+`claude` collection.
 
 ## Workflow
 
@@ -19,7 +19,7 @@ continues where the last one left off instead of re-asking the user.
 - Identify the current project (working directory name).
 - List `Worklog/<project>/` and take the most recent note by date. If that folder
   is missing or empty, fall back to the most recent notes across all projects
-  (or `qmd query -c worklog "<project>"`) and say so.
+  (or `qmd query -c claude "<project>"`) and say so.
 - Read the latest note in full; skim the one or two before it for continuity.
 
 ### 2. Reconcile with reality

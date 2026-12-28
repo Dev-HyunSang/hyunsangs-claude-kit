@@ -18,14 +18,15 @@
 | `commands/worklog.md` | Slash command `/worklog` | Reviews the current session (grounded in `git status` / `git log`) and writes a retrospective note — Context, What I did, Decisions / Lessons Learned, Next Steps. |
 | `commands/resume.md` | Slash command `/resume` | Reads the latest worklog for the current project, reconciles it with git state, and briefs you on where to pick up. |
 | `commands/troubleshoot.md` | Slash command `/troubleshoot` | Records an error that was fixed this session — symptom (verbatim error), cause, fix, environment. |
-| `hooks/troubleshoot-reminder.py` | `Stop` hook | If the session looks like it involved fixing an error, nudges Claude once to run `/troubleshoot` before finishing. |
+| `hooks/troubleshoot-reminder.py` | `Stop` hook | Makes Claude run `/troubleshoot auto` and `/worklog auto` on its own when a note is due. |
+| `qmd/` | Setup doc + `setup.sh` | Records the current QMD config and reproduces it on another Mac in one command. See [qmd/README.md](qmd/README.md). |
 
-All notes are previewed in chat and saved only after you confirm. Every saved note is indexed with [QMD](https://github.com/tobi/qmd), so later sessions can search it.
+When you run a command yourself, the note is previewed and saved only after you confirm. When the Stop hook runs it (`auto`), the note is saved without asking. Every saved note is indexed with [QMD](https://github.com/tobi/qmd), so later sessions can search it.
 
 ### Where notes are saved
 
 ```
-~/Documents/HyunSang_Coding/
+~/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/
 ├── Worklog/<project>/YYYY-MM-DD-<slug>.md   # /worklog, read by /resume
 └── Troubleshooting/YYYY-MM-DD-<slug>.md     # /troubleshoot
 ```
@@ -35,9 +36,8 @@ If a note with the same name already exists for today, a `## <HH:MM> update` sec
 ## Typical workflow
 
 1. Work with Claude Code as usual.
-2. Fixed a bug? Run `/troubleshoot` (or let the Stop hook remind you).
-3. Before closing the session, run `/worklog`.
-4. Next time, open a fresh session and run `/resume`.
+2. The Stop hook saves troubleshooting notes and worklogs as you go. You can still run `/troubleshoot` or `/worklog` yourself.
+3. Next time, open a fresh session and run `/resume`.
 
 ## Installation
 
@@ -75,13 +75,22 @@ Then register the hook in `~/.claude/settings.json`:
 - Claude Code
 - Python 3 (for the hook)
 - An Obsidian vault (or any folder for Markdown notes)
-- [QMD](https://github.com/tobi/qmd) (optional, for search indexing)
+- [QMD](https://github.com/tobi/qmd) (optional, for search indexing; run `./qmd/setup.sh`)
 
 ## How the Stop hook works
 
-- Scans only the messages you typed (not injected skill/hook text) for error-related keywords in Korean or English (`에러`, `버그`, `error`, `fix`, `traceback`, …).
-- Fires at most once per session (uses a marker file at `/tmp/troubleshoot-hook-<session_id>`).
-- It is a keyword heuristic, not a judge. If no real fix happened, Claude is told it can just stop.
+The hook runs each time Claude finishes a turn and tells it to save notes when they are due.
+
+| Note | When it fires |
+|------|---------------|
+| `/troubleshoot auto` | Once per session, after you type an error-related word in Korean or English (`에러`, `버그`, `error`, `fix`, `traceback`, …). Later fixes are picked up together with the worklog. |
+| `/worklog auto` | After 3 points of work, then again every 15 points to refresh the same note. A file edit is 1 point and a `git commit` is 3. |
+
+- It is a heuristic, not a judge. If there is nothing worth recording, Claude is told to just stop.
+- Files changed through Bash or subagents are only counted once they are committed.
+- Work done after the last refresh is not in the note. Run `/worklog` before closing if it matters.
+- State is kept in `/tmp/troubleshoot-hook-<session_id>`.
+- Self-check: `python3 hooks/troubleshoot-reminder.py --demo`
 
 ## References
 

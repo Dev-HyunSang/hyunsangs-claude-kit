@@ -1,13 +1,13 @@
 ---
-description: "Summarize what you did during the current session and save it as a worklog note in Obsidian. Preview it, confirm it, and then save it."
-argument-hint: ""
+description: "Summarize what you did during the current session and save it as a worklog note in Obsidian. Preview it, confirm it, and then save it. With `auto`, save it without asking."
+argument-hint: "[auto]"
 ---
 
 Write a retrospective worklog note for the current session and save it to Obsidian.
 
 ## Where the note goes
 
-- Folder: `/Users/park.hyunsang/Documents/HyunSang_Coding/Worklog/<project>`
+- Folder: `/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>`
   - `<project>` — the working directory name
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the main thing worked on
@@ -15,8 +15,8 @@ Write a retrospective worklog note for the current session and save it to Obsidi
 - If that file already exists (same topic, same day), append a `## <HH:MM> update`
   section instead of overwriting.
 
-This lives in the `HyunSang_Coding` Obsidian vault, indexed by QMD as the
-`worklog` collection.
+This lives in the iCloud Obsidian vault (`01_Note/Claude`), indexed by QMD as the
+`claude` collection.
 
 ## Workflow
 
@@ -60,7 +60,17 @@ usually Korean). Keep error messages, code, and file paths verbatim.
 
 ### 3. Preview, confirm, save
 
+If the argument is `auto` (the Stop hook runs it this way), skip the preview and
+confirmation:
+
+- If this session already saved a worklog note, revise that note in place so it covers
+  the whole session. Do not create a second one.
+- Leave out secrets (API keys, tokens, passwords), since nobody reviews the note first.
+- Save, index, and report only the path in one line.
+
+Otherwise:
+
 - Show the full note in the chat.
 - Ask the user to confirm or edit.
-- On confirmation, write the file, run `qmd update -c worklog` so it becomes
-  searchable, and report the path.
+- On confirmation, write the file, run `qmd update && qmd embed` so it
+  becomes searchable, and report the path.

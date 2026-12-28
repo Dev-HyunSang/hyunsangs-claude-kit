@@ -1,6 +1,6 @@
 ---
-description: "Record how an error/bug was diagnosed and fixed this session as a troubleshooting note in Obsidian, then index it with QMD."
-argument-hint: ""
+description: "Record how an error/bug was diagnosed and fixed this session as a troubleshooting note in Obsidian, then index it with QMD. With `auto`, save it without asking."
+argument-hint: "[auto]"
 ---
 
 Write a troubleshooting note for an error the user asked you to handle this
@@ -8,14 +8,14 @@ session, and save it to Obsidian.
 
 ## Where the note goes
 
-- Folder: `/Users/park.hyunsang/Documents/HyunSang_Coding/Troubleshooting`
+- Folder: `/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Troubleshooting`
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the error (e.g. `qmd-metal-shader-compile`)
 - Create the folder if it does not exist yet.
 - If a note with the same slug exists for today, append a `## <HH:MM> update`
   section instead of overwriting.
 
-The `HyunSang_Coding` folder is already indexed by QMD (the `worklog`
+The iCloud Obsidian `01_Note/Claude` folder is already indexed by QMD (the `claude`
 collection), so `qmd update` picks these up automatically. Filter them by the
 `tags: [troubleshooting]` frontmatter or the `Troubleshooting/` path.
 
@@ -64,7 +64,17 @@ verbatim (do not translate them).
 
 ### 3. Preview, confirm, save
 
+If the argument is `auto` (the Stop hook runs it this way), skip the preview and
+confirmation:
+
+- If this session already saved a note for the same error, revise that note in place.
+  Do not create a second one.
+- Leave out secrets (API keys, tokens, passwords), since nobody reviews the note first.
+- Save, index, and report only the path in one line.
+
+Otherwise:
+
 - Show the full note in the chat.
 - Ask the user to confirm or edit.
-- On confirmation, write the file, run `qmd update` so it becomes searchable,
-  and report the path.
+- On confirmation, write the file, run `qmd update && qmd embed` so it becomes
+  searchable, and report the path.
