@@ -7,7 +7,14 @@ Write a retrospective worklog note for the current session and save it to Obsidi
 
 ## Where the note goes
 
-- Folder: `$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>`
+First resolve the notes root. It differs per Claude account, so always run this and
+use its output as `<notes>`; never assume a path:
+
+```bash
+printf '%s\n' "${CLAUDE_KIT_NOTES_DIR:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
+```
+
+- Folder: `<notes>/Worklog/<project>`
   - `<project>` — the working directory name
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the main thing worked on
@@ -15,8 +22,7 @@ Write a retrospective worklog note for the current session and save it to Obsidi
 - If that file already exists (same topic, same day), append a `## <HH:MM> update`
   section instead of overwriting.
 
-This lives in the iCloud Obsidian vault (`01_Note/Claude`), indexed by QMD as the
-`claude` collection.
+The notes root is indexed by QMD as the `claude` collection.
 
 ## Workflow
 
@@ -66,11 +72,11 @@ confirmation:
 - If this session already saved a worklog note, revise that note in place so it covers
   the whole session. Do not create a second one.
 - Leave out secrets (API keys, tokens, passwords), since nobody reviews the note first.
-- Save, index, and report only the path in one line.
+- Save, index with the command below, and report only the path in one line.
 
 Otherwise:
 
 - Show the full note in the chat.
 - Ask the user to confirm or edit.
-- On confirmation, write the file, run `qmd update && qmd embed` so it
+- On confirmation, write the file, run `qmd --index "${CLAUDE_KIT_QMD_INDEX:-index}" update && qmd --index "${CLAUDE_KIT_QMD_INDEX:-index}" embed` so it
   becomes searchable, and report the path.

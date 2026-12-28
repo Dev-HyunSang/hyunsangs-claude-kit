@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Reproduce this kit's QMD setup on a new Mac. Idempotent: safe to re-run.
-# Usage: qmd/setup.sh [vault_notes_dir]
+# Usage: [QMD_INDEX=name] qmd/setup.sh [vault_notes_dir]
 set -euo pipefail
 
 QMD_VERSION="2.5.3"  # minimum; a newer install is kept
 NOTES_DIR="${1:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
 CONFIG_DIR="${QMD_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/qmd}"
-CONFIG="$CONFIG_DIR/index.yml"
+INDEX="${QMD_INDEX:-index}"  # separate config + database per Claude account
+CONFIG="$CONFIG_DIR/$INDEX.yml"
 
 command -v node >/dev/null || { echo "node not found (install Node 22+, e.g. via nvm)"; exit 1; }
 [ -d "$NOTES_DIR" ] || { echo "notes dir not found: $NOTES_DIR (wait for iCloud sync or pass a path)"; exit 1; }
@@ -18,8 +19,8 @@ if [ -z "$installed" ] || [ "$(printf '%s\n' "$QMD_VERSION" "$installed" | sort 
 fi
 
 # 2. Collection "claude"
-if ! qmd collection show claude >/dev/null 2>&1; then
-  qmd collection add "$NOTES_DIR" --name claude --mask "**/*.md"
+if ! qmd --index "$INDEX" collection show claude >/dev/null 2>&1; then
+  qmd --index "$INDEX" collection add "$NOTES_DIR" --name claude --mask "**/*.md"
 fi
 
 # 3. Pin models. `collection add` seeds a models block from $QMD_EMBED_MODEL,
@@ -40,12 +41,12 @@ for kv in "embed=$EMBED" "generate=$GENERATE" "rerank=$RERANK"; do
 done
 
 # 4. Index + embed (first run downloads models, ~2.2 GB, into ~/.cache/qmd/models)
-qmd update
-qmd embed
+qmd --index "$INDEX" update
+qmd --index "$INDEX" embed
 
 # 5. Register MCP server for Claude Code (user scope)
 if command -v claude >/dev/null && ! claude mcp get qmd >/dev/null 2>&1; then
-  claude mcp add -s user qmd -- "$(command -v qmd)" mcp
+  claude mcp add -s user qmd -- "$(command -v qmd)" --index "$INDEX" mcp
 fi
 
-qmd status
+qmd --index "$INDEX" status

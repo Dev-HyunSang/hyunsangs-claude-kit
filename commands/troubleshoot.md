@@ -8,15 +8,22 @@ session, and save it to Obsidian.
 
 ## Where the note goes
 
-- Folder: `$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Troubleshooting`
+First resolve the notes root. It differs per Claude account, so always run this and
+use its output as `<notes>`; never assume a path:
+
+```bash
+printf '%s\n' "${CLAUDE_KIT_NOTES_DIR:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
+```
+
+- Folder: `<notes>/Troubleshooting`
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the error (e.g. `qmd-metal-shader-compile`)
 - Create the folder if it does not exist yet.
 - If a note with the same slug exists for today, append a `## <HH:MM> update`
   section instead of overwriting.
 
-The iCloud Obsidian `01_Note/Claude` folder is already indexed by QMD (the `claude`
-collection), so `qmd update` picks these up automatically. Filter them by the
+The notes root is already indexed by QMD (the `claude` collection), so the update
+command below picks these up automatically. Filter them by the
 `tags: [troubleshooting]` frontmatter or the `Troubleshooting/` path.
 
 ## When to write one
@@ -70,11 +77,11 @@ confirmation:
 - If this session already saved a note for the same error, revise that note in place.
   Do not create a second one.
 - Leave out secrets (API keys, tokens, passwords), since nobody reviews the note first.
-- Save, index, and report only the path in one line.
+- Save, index with the command below, and report only the path in one line.
 
 Otherwise:
 
 - Show the full note in the chat.
 - Ask the user to confirm or edit.
-- On confirmation, write the file, run `qmd update && qmd embed` so it becomes
+- On confirmation, write the file, run `qmd --index "${CLAUDE_KIT_QMD_INDEX:-index}" update && qmd --index "${CLAUDE_KIT_QMD_INDEX:-index}" embed` so it becomes
   searchable, and report the path.

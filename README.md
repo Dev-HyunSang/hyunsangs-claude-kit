@@ -55,9 +55,21 @@ The script is safe to re-run. It:
 2. adds the Stop hook to `~/.claude/settings.json` (backed up first to `settings.json.<timestamp>.bak`, other settings kept)
 3. runs [`qmd/setup.sh`](qmd/README.md) to install QMD, index the notes, and register its MCP server
 
+### A second Claude account
+
+To use the kit with another config directory (for example a work account), give it its own notes folder and QMD index:
+
+```bash
+CLAUDE_CONFIG_DIR=~/.claude-work ./install.sh --notes-dir ~/claude-work-notes --qmd-index work
+```
+
+Both values are saved under `env` in that account's `settings.json` as `CLAUDE_KIT_NOTES_DIR` and `CLAUDE_KIT_QMD_INDEX`. The script refuses to set up a separate account without them, so its notes never end up in the personal vault. Pick a folder outside iCloud if the notes must stay on this Mac (`~/Documents` and `~/Desktop` may be synced).
+
+### After installing
+
 Keep the cloned folder where it is, because the links and the hook point to it. Then restart Claude Code.
 
-> **Note:** The note paths point to my Obsidian vault under `$HOME`. Edit the paths in `commands/*.md` and `qmd/setup.sh` to use your own vault.
+> **Note:** The default notes folder is my Obsidian vault under `$HOME`. Pass `--notes-dir` to use your own.
 
 ### Requirements
 

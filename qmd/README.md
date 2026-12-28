@@ -44,7 +44,9 @@ The script is safe to re-run. It:
 2. adds the `claude` collection (`qmd collection add <dir> --name claude --mask "**/*.md"`)
 3. writes the `models:` block into `index.yml`
 4. runs `qmd update` and `qmd embed` (the first run downloads the models)
-5. runs `claude mcp add -s user qmd -- $(command -v qmd) mcp`
+5. runs `claude mcp add -s user qmd -- $(command -v qmd) --index index mcp`
+
+Set `QMD_INDEX=<name>` to use a separate config (`<name>.yml`) and database (`<name>.sqlite`). `install.sh --qmd-index` does this for a second Claude account.
 
 Then restart Claude Code and run `claude mcp get qmd`. It should report `✔ Connected`.
 
