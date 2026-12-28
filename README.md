@@ -41,41 +41,30 @@ If a note with the same name already exists for today, a `## <HH:MM> update` sec
 
 ## Installation
 
+On a new Mac, wait for the Obsidian vault to sync through iCloud, then:
+
 ```bash
-# Commands
-mkdir -p ~/.claude/commands
-cp commands/*.md ~/.claude/commands/
-
-# Hook
-mkdir -p ~/.claude/hooks
-cp hooks/troubleshoot-reminder.py ~/.claude/hooks/
-chmod +x ~/.claude/hooks/troubleshoot-reminder.py
+git clone https://github.com/Dev-HyunSang/hyunsangs-claude-kit.git
+cd hyunsangs-claude-kit
+./install.sh
 ```
 
-Then register the hook in `~/.claude/settings.json`:
+The script is safe to re-run. It:
 
-```json
-{
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/hooks/troubleshoot-reminder.py" }
-        ]
-      }
-    ]
-  }
-}
-```
+1. symlinks `commands/*.md` into `~/.claude/commands/`, so `git pull` updates them
+2. adds the Stop hook to `~/.claude/settings.json` (backed up first, other settings kept)
+3. runs [`qmd/setup.sh`](qmd/README.md) to install QMD, index the notes, and register its MCP server
 
-> **Note:** The note paths are hardcoded to my Obsidian vault. Edit the paths in `commands/*.md` to point at your own vault.
+Keep the cloned folder where it is, because the links and the hook point to it. Then restart Claude Code.
+
+> **Note:** The note paths point to my Obsidian vault under `$HOME`. Edit the paths in `commands/*.md` and `qmd/setup.sh` to use your own vault.
 
 ### Requirements
 
 - Claude Code
-- Python 3 (for the hook)
+- Python 3 (for the hook), Node 22+ (for QMD), and `jq` (for `install.sh`)
 - An Obsidian vault (or any folder for Markdown notes)
-- [QMD](https://github.com/tobi/qmd) (optional, for search indexing; run `./qmd/setup.sh`)
+- [QMD](https://github.com/tobi/qmd) (installed by `install.sh`)
 
 ## How the Stop hook works
 

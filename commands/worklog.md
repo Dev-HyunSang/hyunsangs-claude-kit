@@ -7,7 +7,7 @@ Write a retrospective worklog note for the current session and save it to Obsidi
 
 ## Where the note goes
 
-- Folder: `/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>`
+- Folder: `$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>`
   - `<project>` — the working directory name
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the main thing worked on

@@ -8,7 +8,7 @@ session, and save it to Obsidian.
 
 ## Where the note goes
 
-- Folder: `/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Troubleshooting`
+- Folder: `$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Troubleshooting`
 - Filename: `YYYY-MM-DD-<slug>.md`
   - `<slug>` — 2-4 kebab-case words naming the error (e.g. `qmd-metal-shader-compile`)
 - Create the folder if it does not exist yet.

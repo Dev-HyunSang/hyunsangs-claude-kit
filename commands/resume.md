@@ -8,7 +8,7 @@ continues where the last one left off instead of re-asking the user.
 
 ## Where worklogs live
 
-`/Users/park.hyunsang/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>/`, named
+`$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude/Worklog/<project>/`, named
 `YYYY-MM-DD-<slug>.md`. Written by `/worklog`. Indexed by QMD as the
 `claude` collection.
 
