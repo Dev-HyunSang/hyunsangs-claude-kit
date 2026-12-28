@@ -3,7 +3,7 @@
 # Usage: qmd/setup.sh [vault_notes_dir]
 set -euo pipefail
 
-QMD_VERSION="2.5.3"
+QMD_VERSION="2.5.3"  # minimum; a newer install is kept
 NOTES_DIR="${1:-$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/Claude}"
 CONFIG_DIR="${QMD_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/qmd}"
 CONFIG="$CONFIG_DIR/index.yml"
@@ -11,8 +11,9 @@ CONFIG="$CONFIG_DIR/index.yml"
 command -v node >/dev/null || { echo "node not found (install Node 22+, e.g. via nvm)"; exit 1; }
 [ -d "$NOTES_DIR" ] || { echo "notes dir not found: $NOTES_DIR (wait for iCloud sync or pass a path)"; exit 1; }
 
-# 1. Install CLI
-if [ "$(qmd --version 2>/dev/null)" != "qmd $QMD_VERSION" ]; then
+# 1. Install CLI if missing or older. `qmd --version` prints "qmd X.Y.Z (hash)".
+installed="$(qmd --version 2>/dev/null | awk '{print $2}' || true)"
+if [ -z "$installed" ] || [ "$(printf '%s\n' "$QMD_VERSION" "$installed" | sort -V | head -n1)" != "$QMD_VERSION" ]; then
   npm install -g "@tobilu/qmd@$QMD_VERSION"
 fi
 

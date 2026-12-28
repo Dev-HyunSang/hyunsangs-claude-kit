@@ -40,7 +40,7 @@ git clone <this repo> && cd hyunsangs-claude-kit
 
 The script is safe to re-run. It:
 
-1. installs `@tobilu/qmd@2.5.3` (`npm i -g`)
+1. installs `@tobilu/qmd@2.5.3` (`npm i -g`) if QMD is missing or older; a newer version is kept
 2. adds the `claude` collection (`qmd collection add <dir> --name claude --mask "**/*.md"`)
 3. writes the `models:` block into `index.yml`
 4. runs `qmd update` and `qmd embed` (the first run downloads the models)

@@ -52,7 +52,7 @@ cd hyunsangs-claude-kit
 The script is safe to re-run. It:
 
 1. symlinks `commands/*.md` into `~/.claude/commands/`, so `git pull` updates them
-2. adds the Stop hook to `~/.claude/settings.json` (backed up first, other settings kept)
+2. adds the Stop hook to `~/.claude/settings.json` (backed up first to `settings.json.<timestamp>.bak`, other settings kept)
 3. runs [`qmd/setup.sh`](qmd/README.md) to install QMD, index the notes, and register its MCP server
 
 Keep the cloned folder where it is, because the links and the hook point to it. Then restart Claude Code.
