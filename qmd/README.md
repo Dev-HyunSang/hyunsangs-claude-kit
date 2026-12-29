@@ -12,7 +12,7 @@ Snapshot as of 2026-11-24.
 | Config | `~/.config/qmd/index.yml` |
 | Index | `~/.cache/qmd/index.sqlite` |
 | Models | `~/.cache/qmd/models/` (~2.2 GB, downloaded on first use) |
-| Collection | `claude` → `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/00_Claude`, mask `**/*.md` |
+| Collection | `claude` → `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/00_Claude`, mask `**/*.md` |
 | Contexts | none |
 | MCP | user scope, `stdio`: `<abs path to qmd> mcp` |
 
@@ -21,7 +21,7 @@ Snapshot as of 2026-11-24.
 ```yaml
 collections:
   claude:
-    path: /Users/<user>/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/00_Claude
+    path: /Users/<user>/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/00_Claude
     pattern: "**/*.md"
 models:
   embed: hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf

@@ -26,7 +26,7 @@ When you run a command yourself, the note is previewed and saved only after you 
 ### Where notes are saved
 
 ```
-~/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/01_Note/00_Claude/
+~/Library/Mobile Documents/iCloud~md~obsidian/Documents/HyunSang Park/00_Claude/
 ├── Worklog/<project>/YYYY-MM-DD-<slug>.md   # /worklog, read by /resume
 └── Troubleshooting/YYYY-MM-DD-<slug>.md     # /troubleshoot
 ```
